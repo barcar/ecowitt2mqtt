@@ -303,6 +303,7 @@ verbose: false
 ```
 
 ...and makes use of the same config options available to the CLI.
+YAML configuration uses YAML 1.2-style scalar values and rejects duplicate mapping keys.
 
 ### Multiple Gateways
 
