@@ -8,6 +8,7 @@ from numbers import Number
 from typing import Any
 from uuid import uuid4
 
+import yaml
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -16,7 +17,6 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from ruamel.yaml import YAML
 
 from ecowitt2mqtt.const import (
     CONF_BATTERY_OVERRIDES,
@@ -47,6 +47,7 @@ from ecowitt2mqtt.const import (
 from ecowitt2mqtt.errors import EcowittError
 from ecowitt2mqtt.helpers.calculator.battery import BatteryStrategy
 from ecowitt2mqtt.helpers.server import InputDataFormat
+from ecowitt2mqtt.yaml_loader import ConfigLoader
 
 CONF_DEFAULT = "default"
 
@@ -337,9 +338,8 @@ def load_config_from_file(config_path: str) -> dict[str, Any]:
     """
     config_file_data = {}
 
-    parser = YAML(typ="safe")
     with open(config_path, encoding="utf-8") as config_file:
-        config_file_data = parser.load(config_file)
+        config_file_data = yaml.load(config_file, Loader=ConfigLoader)
 
     if not isinstance(config_file_data, dict):
         raise ConfigError(f"Unable to parse config file: {config_path}")
@@ -357,8 +357,6 @@ class Configs:
             config: Raw configuration data.
         """
         self._configs: dict[str, Config] = {}
-        self._config_file_parser = YAML(typ="safe")
-
         if config_path := config.get(CONF_CONFIG):
             config_file_config = load_config_from_file(config_path)
         else:
