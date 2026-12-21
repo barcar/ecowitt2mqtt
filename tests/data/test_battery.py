@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -1064,7 +1064,7 @@ def test_unknown_battery(device_data: dict[str, Any], ecowitt: Ecowitt) -> None:
             data_type=DataPointType.NON_BOOLEAN,
         ),
         "lightning_time": CalculatedDataPoint(
-            "lightning_time", datetime(2022, 4, 20, 17, 17, 17, tzinfo=timezone.utc)
+            "lightning_time", datetime(2022, 4, 20, 17, 17, 17, tzinfo=UTC)
         ),
         "wh65batt": CalculatedDataPoint(
             "batt",

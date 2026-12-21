@@ -3,7 +3,7 @@ requires = ["setuptools >= 35.0.2", "wheel >= 0.29.0", "poetry>=0.12"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.black]
-target-version = ["py39"]
+target-version = ["py311"]
 
 [tool.coverage.report]
 exclude_lines = ["TYPE_CHECKING", "ImportError", "NotImplementedError", "handle_exit_signal"]
@@ -31,7 +31,7 @@ ignore_missing_imports = true
 no_implicit_optional = true
 platform = "linux"
 plugins = ["pydantic.mypy"]
-python_version = "3.12"
+python_version = "3.15"
 show_error_codes = true
 strict_equality = true
 warn_incomplete_stub = true
@@ -40,6 +40,9 @@ warn_return_any = true
 warn_unreachable = true
 warn_unused_configs = true
 warn_unused_ignores = true
+
+[tool.ruff.lint]
+ignore = ["PIE790", "RUF100"]
 
 [tool.poetry]
 name = "ecowitt2mqtt"
@@ -56,6 +59,8 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
@@ -63,7 +68,7 @@ classifiers = [
 [tool.poetry.dependencies]
 "ruamel.yaml" = ">=0.18.5"
 "ruamel.yaml.clib" = ">=0.2.8,<0.3.0"
-aiohttp = ">=3.9.0b0"
+aiohttp = ">=3.9.0"
 aiomqtt = ">=1,<3"
 certifi = ">=2023.07.22"
 colorlog = "^6.6.0"
@@ -71,11 +76,11 @@ fastapi = ">=0.168.3,<1.0.0"
 frozenlist = "^1.4.0"
 meteocalc = "^1.1.0"
 python = "^3.11"
-python-multipart = ">=0.0.5,<0.0.33"
+python-multipart = ">=0.0.5"
 rapidfuzz = ">=2.13,<4.0"
 urllib3 = ">=1.26.18"
 uvicorn = ">=0.19.0"
-uvloop = ">=0.17,<0.25"
+uvloop = ">=0.17"
 yarl = ">=1.9.2"
 pydantic = "^2.5.3"
 
@@ -96,11 +101,11 @@ pylint = ">=2.15.5,<5.0.0"
 pytest = ">=9.0.3,<10.0"
 pytest-aiohttp = "^1.0.0"
 pytest-asyncio = ">=1.3.0,<2.0.0"
-pytest-cov = ">=4,<7"
+pytest-cov = ">=4,<8"
 pyupgrade = "^3.1.0"
 pyyaml = "^6.0.1"
 requests = ">=2.31.0"
-ruff = ">=0.5.1,<0.7.4"
+ruff = ">=0.5.1"
 setuptools = ">=68"
 typing-extensions = "^4.8.0"
 virtualenv = ">=20.24"
@@ -140,7 +145,7 @@ load-plugins = [
 [tool.pylint."MESSAGES CONTROL"]
 # Reasons disabled:
 # duplicate-code – The tests contain a lot of duplicated data payloads
-# invalid-enum-extension – We need to backport StrEnums until we drop Python 3.10
+# invalid-enum-extension – We keep a custom StrEnum implementation for validation
 # too-many-lines – We deal with a lot of data, so tests can be large
 # unnecessary-pass - This can hurt readability
 disable = [

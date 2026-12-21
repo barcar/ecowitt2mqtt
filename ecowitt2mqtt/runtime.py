@@ -145,7 +145,7 @@ class Runtime:
                             retry_attempt,
                         )
                         await asyncio.sleep(delay)
-            except Exception as err:  # pylint: disable=broad-except
+            except Exception as err:  # pylint: disable=broad-except  # noqa: BLE001
                 LOGGER.exception("%s exception caused a shutdown: %s", type(err), err)
                 LOGGER.debug("".join(traceback.format_tb(err.__traceback__)))
                 self.stop()

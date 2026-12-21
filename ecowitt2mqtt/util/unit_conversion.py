@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import ClassVar
 
 from ecowitt2mqtt.backports.enum import StrEnum
 from ecowitt2mqtt.const import (
@@ -73,7 +74,7 @@ class BaseUnitConverter:
     # documentation:
     NORMALIZED_UNIT: str
 
-    _UNIT_CONVERSION: dict[str, float]
+    _UNIT_CONVERSION: ClassVar[dict[str, float]]
 
     @classmethod
     def _trim_value_precision_to_ratio(
@@ -160,7 +161,7 @@ class AccumulatedPrecipitationConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfAccumulatedPrecipitation
     NORMALIZED_UNIT = UnitOfAccumulatedPrecipitation.MILLIMETERS
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfAccumulatedPrecipitation.INCHES: 1 * _MM_TO_M / _IN_TO_M,
         UnitOfAccumulatedPrecipitation.MILLIMETERS: 1,
     }
@@ -173,7 +174,7 @@ class DistanceConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfLength
     NORMALIZED_UNIT = UnitOfLength.METERS
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfLength.METERS: 1,
         UnitOfLength.MILLIMETERS: 1 / _MM_TO_M,
         UnitOfLength.CENTIMETERS: 1 / _CM_TO_M,
@@ -192,7 +193,7 @@ class IlluminanceConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfIlluminance
     NORMALIZED_UNIT = UnitOfIlluminance.LUX
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfIlluminance.FOOT_CANDLES: 1 / _FC_TO_LUX,
         UnitOfIlluminance.KILOFOOT_CANDLES: 1 / _FC_TO_LUX / 1000,
         UnitOfIlluminance.KILOLUX: 1 / _KLUX_TO_LUX,
@@ -238,7 +239,7 @@ class PrecipitationRateConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfPrecipitationRate
     NORMALIZED_UNIT = UnitOfPrecipitationRate.MILLIMETERS_PER_HOUR
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfPrecipitationRate.INCHES_PER_HOUR: 1 * _MM_TO_M / _IN_TO_M,
         UnitOfPrecipitationRate.MILLIMETERS_PER_HOUR: 1,
     }
@@ -251,7 +252,7 @@ class PressureConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfPressure
     NORMALIZED_UNIT = UnitOfPressure.PA
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfPressure.BAR: 1 / 100000,
         UnitOfPressure.CBAR: 1 / 1000,
         UnitOfPressure.HPA: 1 / 100,
@@ -273,7 +274,7 @@ class SpeedConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfSpeed
     NORMALIZED_UNIT = UnitOfSpeed.METERS_PER_SECOND
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfSpeed.FEET_PER_SECOND: 1 / _FOOT_TO_M,
         UnitOfSpeed.INCHES_PER_DAY: _DAYS_TO_SECS / _IN_TO_M,
         UnitOfSpeed.INCHES_PER_HOUR: _HRS_TO_SECS / _IN_TO_M,
@@ -292,7 +293,7 @@ class TemperatureConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfTemperature
     NORMALIZED_UNIT = UnitOfTemperature.CELSIUS
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfTemperature.CELSIUS: 1.0,
         UnitOfTemperature.FAHRENHEIT: 1.8,
         UnitOfTemperature.KELVIN: 1.0,
@@ -396,7 +397,7 @@ class VolumeConverter(BaseUnitConverter):
     VALID_UNITS = UnitOfVolume
     NORMALIZED_UNIT = UnitOfVolume.GRAMS_PER_CUBIC_METER
 
-    _UNIT_CONVERSION = {
+    _UNIT_CONVERSION: ClassVar[dict[str, float]] = {
         UnitOfVolume.GRAMS_PER_CUBIC_METER: 1,
         UnitOfVolume.POUNDS_PER_CUBIC_FOOT: 1
         * _CUBIC_FOOT_TO_CUBIC_METER
