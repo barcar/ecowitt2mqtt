@@ -47,7 +47,7 @@ def json_serializer(obj: Any) -> float | int | str:  # type: ignore[return]
         return obj.isoformat()
 
 
-class MqttPublisher(Publisher):  # pylint: disable=too-few-public-methods
+class MqttPublisher(Publisher):  # pylint: disable=abstract-method,too-few-public-methods
     """Define a base MQTT publisher."""
 
     def __init__(self, config: Config, client: Client) -> None:

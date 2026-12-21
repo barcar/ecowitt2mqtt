@@ -33,7 +33,7 @@ from ecowitt2mqtt.helpers.server import InputDataFormat
 TEST_ENDPOINT = "/data/report"
 TEST_HASS_DISCOVERY_PREFIX = "homeassistant"
 TEST_HASS_ENTITY_ID_PREFIX = "test_prefix"
-TEST_LOCALE = "en_US.UTF-8"
+TEST_LOCALE = "C"
 TEST_MQTT_BROKER = "127.0.0.1"
 TEST_MQTT_PASSWORD = "password"  # noqa: S105
 TEST_MQTT_PORT = 1883

@@ -232,7 +232,7 @@ def get_calculator_instance(config: Config, payload_key: str) -> Calculator | No
     return calculator_class(config, payload_key, data_point_key)
 
 
-def get_typed_value(value: float | int | str) -> float | str:
+def get_typed_value(value: float | str) -> float | str:
     """Take a string and return its properly typed counterpart (if possible).
 
     Args:

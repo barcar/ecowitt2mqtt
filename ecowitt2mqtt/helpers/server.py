@@ -5,9 +5,9 @@ from __future__ import annotations
 import urllib.parse
 from abc import ABC, abstractmethod
 from collections.abc import Callable
+from http import HTTPMethod
 from typing import Any
 
-from aiohttp import hdrs
 from fastapi import FastAPI, Request, Response, status
 
 from ecowitt2mqtt.backports.enum import StrEnum
@@ -127,7 +127,7 @@ class APIServer(ABC):
 class AmbientWeatherAPIServer(APIServer):
     """Define an Ambient Weather API server."""
 
-    HTTP_REQUEST_VERB = hdrs.METH_GET
+    HTTP_REQUEST_VERB = HTTPMethod.GET.value
 
     def _normalize_endpoints(self, endpoint: str) -> list[str]:
         """Return the endpoints this server should expose.
@@ -163,7 +163,7 @@ class AmbientWeatherAPIServer(APIServer):
 class EcowittAPIServer(APIServer):
     """Define an Ecowitt API server."""
 
-    HTTP_REQUEST_VERB = hdrs.METH_POST
+    HTTP_REQUEST_VERB = HTTPMethod.POST.value
 
     async def async_parse_request_payload(self, request: Request) -> dict[str, Any]:
         """Parse and return the request payload.
@@ -181,7 +181,7 @@ class EcowittAPIServer(APIServer):
 class WUndergroundAPIServer(APIServer):
     """Define a Weather Underground API server."""
 
-    HTTP_REQUEST_VERB = hdrs.METH_GET
+    HTTP_REQUEST_VERB = HTTPMethod.GET.value
 
     def _normalize_endpoints(self, endpoint: str) -> list[str]:
         """Return the endpoints this server should expose.

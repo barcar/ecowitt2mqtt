@@ -7,8 +7,9 @@ import os
 from typing import Any
 
 import pytest
+import yaml
 
-from ecowitt2mqtt.config import ConfigError, Configs
+from ecowitt2mqtt.config import ConfigError, Configs, load_config_from_file
 from ecowitt2mqtt.const import (
     CONF_BATTERY_OVERRIDES,
     CONF_BOOLEAN_BATTERY_TRUE_VALUE,
@@ -227,6 +228,124 @@ def test_config_file(config_filepath: str) -> None:
     assert configs.default_config.precision is None
     assert configs.default_config.raw_data is False
     assert configs.default_config.verbose is False
+
+
+@pytest.mark.parametrize(
+    "raw_config",
+    [
+        """
+mqtt_username: on
+mqtt_password: off
+precision: 012
+octal: 0o12
+binary: 0b10
+hexadecimal: 0x10
+negative: -012
+scientific: 1e4
+quoted: "012"
+gateways:
+  on:
+    mqtt_topic: weather
+"""
+    ],
+)
+def test_yaml_scalar_compatibility(config_filepath: str) -> None:
+    """Keep YAML 1.2 scalar types and gateway keys."""
+    data = load_config_from_file(config_filepath)
+    assert data == {
+        "mqtt_username": "on",
+        "mqtt_password": "off",
+        "precision": 12,
+        "octal": 10,
+        "binary": 2,
+        "hexadecimal": 16,
+        "negative": -12,
+        "scientific": 10000.0,
+        "quoted": "012",
+        "gateways": {"on": {"mqtt_topic": "weather"}},
+    }
+    assert yaml.safe_load("value: on") == {"value": True}
+
+
+@pytest.mark.parametrize(
+    "raw_config, expected",
+    [
+        ("value: .5e3", 500.0),
+        ("value: .5E3", 500.0),
+        ("value: .5e+3", 500.0),
+        ("value: .5e-1", 0.05),
+        ("value: -.5e3", -500.0),
+    ],
+)
+def test_yaml_fractional_scientific_notation(
+    config_filepath: str, expected: float
+) -> None:
+    """Parse fractional scientific notation as a float."""
+    value = load_config_from_file(config_filepath)["value"]
+    assert isinstance(value, float)
+    assert value == expected
+
+
+@pytest.mark.parametrize("raw_config", ["mqtt_port: .5e3"])
+def test_yaml_fractional_scientific_port(config_filepath: str) -> None:
+    """Accept an unsigned exponent in a numeric port."""
+    configs = Configs(TEST_CONFIG_JSON | {CONF_CONFIG: config_filepath})
+    assert configs.default_config.mqtt_port == 500
+
+
+@pytest.mark.parametrize(
+    "raw_config",
+    [
+        "mqtt_broker: one\nmqtt_broker: two\n",
+        "gateways:\n  device:\n    mqtt_topic: one\n    mqtt_topic: two\n",
+        "gateway: {<<: {mqtt_topic: one, mqtt_topic: two}}\n",
+        "base: &base {mqtt_topic: weather}\nconfig: {<<: *base, <<: *base}\n",
+        "? [unhashable]\n: value\n",
+        "value: !!python/object/apply:os.system ['echo unsafe']\n",
+    ],
+)
+def test_yaml_rejects_invalid_mappings_and_tags(config_filepath: str) -> None:
+    """Reject duplicate keys, unhashable keys, and unsafe Python tags."""
+    with pytest.raises(yaml.YAMLError):
+        load_config_from_file(config_filepath)
+
+
+@pytest.mark.parametrize(
+    "raw_config",
+    [
+        (
+            "base: &base {mqtt_topic: weather, mqtt_port: 1883}\n"
+            "gateway: {<<: *base, mqtt_topic: custom, =: value}\n"
+        )
+    ],
+)
+def test_yaml_merge_override(config_filepath: str) -> None:
+    """Explicit keys can override merged values."""
+    data = load_config_from_file(config_filepath)
+    assert data["gateway"] == {
+        "mqtt_topic": "custom",
+        "mqtt_port": 1883,
+        "=": "value",
+    }
+
+
+@pytest.mark.parametrize(
+    "raw_config",
+    [
+        (
+            "defaults: &defaults {mqtt_topic: weather}\n"
+            "container:\n"
+            "  nested:\n"
+            "    base: &base {<<: *defaults, mqtt_topic: custom}\n"
+            "gateway: {<<: *base}\n"
+        )
+    ],
+)
+def test_yaml_reused_merge_anchor_override(config_filepath: str) -> None:
+    """Reused merge anchors retain valid explicit overrides."""
+    data = load_config_from_file(config_filepath)
+    assert data["container"]["nested"]["base"] == {"mqtt_topic": "custom"}
+    assert data["gateway"] == {"mqtt_topic": "custom"}
 
 
 @pytest.mark.parametrize("raw_config", ["{}"])

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import locale
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from ecowitt2mqtt.const import CONF_VERBOSE
+from ecowitt2mqtt.const import CONF_LOCALE, CONF_VERBOSE
 from ecowitt2mqtt.core import Ecowitt
 from tests.common import TEST_CONFIG_JSON
 
@@ -34,6 +35,30 @@ def test_invalid_config(config: dict[str, Any]) -> None:
     """
     with pytest.raises(SystemExit):
         _ = Ecowitt(config)
+
+
+def test_ecowitt_create_without_us_locale(config: dict[str, Any]) -> None:
+    """Test that the shared test config works when only the C locale is available."""
+
+    def setlocale(_category: int, name: str) -> str:
+        if name != "C":
+            raise locale.Error("unsupported locale setting")
+        return name
+
+    with patch("ecowitt2mqtt.core.locale.setlocale", side_effect=setlocale):
+        Ecowitt(config)
+
+
+def test_ecowitt_rejects_unavailable_locale(config: dict[str, Any]) -> None:
+    """Test that explicitly configured unavailable locales still raise an error."""
+    with (
+        patch(
+            "ecowitt2mqtt.core.locale.setlocale",
+            side_effect=locale.Error("unsupported locale setting"),
+        ),
+        pytest.raises(locale.Error, match="unsupported locale setting"),
+    ):
+        Ecowitt(config | {CONF_LOCALE: "unavailable_locale"})
 
 
 @pytest.mark.asyncio

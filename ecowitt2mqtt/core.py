@@ -74,7 +74,7 @@ class Ecowitt:  # pylint: disable=too-few-public-methods
         LOGGER.info("Starting ecowitt2mqtt (version %s)", __version__)
         try:
             await self.runtime.async_start()
-        except Exception as err:  # pylint: disable=broad-except
+        except Exception as err:  # pylint: disable=broad-except  # noqa: BLE001
             LOGGER.error(err)
             self.exit(1)
 

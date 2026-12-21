@@ -3,7 +3,7 @@
 # pylint: disable=line-too-long
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -316,7 +316,7 @@ def test_output_units(device_data: dict[str, Any], ecowitt: Ecowitt) -> None:
         ),
         "lightning_time": CalculatedDataPoint(
             "lightning_time",
-            datetime(2022, 4, 20, 17, 17, 17, tzinfo=timezone.utc),
+            datetime(2022, 4, 20, 17, 17, 17, tzinfo=UTC),
         ),
         "wh65batt": CalculatedDataPoint(
             "batt",
@@ -719,7 +719,7 @@ def test_unit_conversion_to_imperial(
             data_type=DataPointType.NON_BOOLEAN,
         ),
         "lightning_time": CalculatedDataPoint(
-            "lightning_time", datetime(2022, 4, 20, 17, 17, 17, tzinfo=timezone.utc)
+            "lightning_time", datetime(2022, 4, 20, 17, 17, 17, tzinfo=UTC)
         ),
         "wh65batt": CalculatedDataPoint(
             "batt",
@@ -1113,7 +1113,7 @@ def test_unit_conversion_to_imperial(
                 ),
                 "lightning_time": CalculatedDataPoint(
                     "lightning_time",
-                    datetime(2022, 4, 20, 17, 17, 17, tzinfo=timezone.utc),
+                    datetime(2022, 4, 20, 17, 17, 17, tzinfo=UTC),
                 ),
                 "wh65batt": CalculatedDataPoint(
                     "batt",
