@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+from functools import partial
 from typing import Any
+from unittest.mock import patch
 
 import pytest
+from ruamel.yaml import YAML
 
 from ecowitt2mqtt.config import ConfigError, Configs
 from ecowitt2mqtt.const import (
@@ -227,6 +230,17 @@ def test_config_file(config_filepath: str) -> None:
     assert configs.default_config.precision is None
     assert configs.default_config.raw_data is False
     assert configs.default_config.verbose is False
+
+
+@pytest.mark.parametrize("raw_config", [TEST_CONFIG_RAW_YAML])
+def test_config_file_without_yaml_accelerator(config_filepath: str) -> None:
+    """Test YAML configuration parsing without the optional C accelerator."""
+    with patch("ecowitt2mqtt.config.YAML", side_effect=partial(YAML, pure=True)):
+        configs = Configs({CONF_CONFIG: config_filepath})
+
+    assert configs.default_config.mqtt_broker == TEST_MQTT_BROKER
+    assert configs.default_config.mqtt_topic == TEST_MQTT_TOPIC
+    assert configs.default_config.mqtt_retain is False
 
 
 @pytest.mark.parametrize("raw_config", ["{}"])
