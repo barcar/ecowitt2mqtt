@@ -14,6 +14,11 @@ from yaml.nodes import MappingNode, ScalarNode
 class ConfigLoader(yaml.SafeLoader):  # pylint: disable=too-many-ancestors
     """Preserve configuration scalar and duplicate-key behavior."""
 
+    def __init__(self, stream: Any) -> None:
+        """Initialize the loader."""
+        super().__init__(stream)
+        self._validated_mapping_node_ids: set[int] = set()
+
     yaml_implicit_resolvers = {  # noqa: RUF012
         first: [
             (tag, pattern)
@@ -28,9 +33,15 @@ class ConfigLoader(yaml.SafeLoader):  # pylint: disable=too-many-ancestors
         for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
     }
 
-    def construct_mapping(
-        self, node: MappingNode, deep: bool = False
-    ) -> dict[Any, Any]:
+    def flatten_mapping(self, node: MappingNode) -> None:
+        """Validate original mapping keys before flattening merge sources."""
+        node_id = id(node)
+        if node_id not in self._validated_mapping_node_ids:
+            self._validated_mapping_node_ids.add(node_id)
+            self._validate_mapping_keys(node)
+        super().flatten_mapping(node)
+
+    def _validate_mapping_keys(self, node: MappingNode) -> None:
         """Reject duplicate explicit keys while allowing merge overrides."""
         keys: set[Hashable] = set()
         has_merge = False
@@ -47,7 +58,7 @@ class ConfigLoader(yaml.SafeLoader):  # pylint: disable=too-many-ancestors
                 continue
             if key_node.tag == "tag:yaml.org,2002:value":
                 key_node.tag = "tag:yaml.org,2002:str"
-            key = self.construct_object(key_node, deep=deep)
+            key = self.construct_object(key_node)
             if not isinstance(key, Hashable):
                 raise ConstructorError(
                     "while constructing a mapping",
@@ -63,7 +74,6 @@ class ConfigLoader(yaml.SafeLoader):  # pylint: disable=too-many-ancestors
                     key_node.start_mark,
                 )
             keys.add(key)
-        return super().construct_mapping(node, deep=deep)
 
     def construct_yaml_int(self, node: ScalarNode) -> int:
         """Interpret leading-zero decimals and explicit octal numbers as YAML 1.2."""

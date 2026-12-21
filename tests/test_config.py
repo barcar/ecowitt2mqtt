@@ -298,6 +298,7 @@ def test_yaml_fractional_scientific_port(config_filepath: str) -> None:
     [
         "mqtt_broker: one\nmqtt_broker: two\n",
         "gateways:\n  device:\n    mqtt_topic: one\n    mqtt_topic: two\n",
+        "gateway: {<<: {mqtt_topic: one, mqtt_topic: two}}\n",
         "base: &base {mqtt_topic: weather}\nconfig: {<<: *base, <<: *base}\n",
         "? [unhashable]\n: value\n",
         "value: !!python/object/apply:os.system ['echo unsafe']\n",
@@ -326,6 +327,25 @@ def test_yaml_merge_override(config_filepath: str) -> None:
         "mqtt_port": 1883,
         "=": "value",
     }
+
+
+@pytest.mark.parametrize(
+    "raw_config",
+    [
+        (
+            "defaults: &defaults {mqtt_topic: weather}\n"
+            "container:\n"
+            "  nested:\n"
+            "    base: &base {<<: *defaults, mqtt_topic: custom}\n"
+            "gateway: {<<: *base}\n"
+        )
+    ],
+)
+def test_yaml_reused_merge_anchor_override(config_filepath: str) -> None:
+    """Reused merge anchors retain valid explicit overrides."""
+    data = load_config_from_file(config_filepath)
+    assert data["container"]["nested"]["base"] == {"mqtt_topic": "custom"}
+    assert data["gateway"] == {"mqtt_topic": "custom"}
 
 
 @pytest.mark.parametrize("raw_config", ["{}"])
