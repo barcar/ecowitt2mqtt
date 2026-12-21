@@ -35,8 +35,7 @@ class ConfigLoader(yaml.SafeLoader):  # pylint: disable=too-many-ancestors
 
     def flatten_mapping(self, node: MappingNode) -> None:
         """Validate original mapping keys before flattening merge sources."""
-        node_id = id(node)
-        if node_id not in self._validated_mapping_node_ids:
+        if (node_id := id(node)) not in self._validated_mapping_node_ids:
             self._validated_mapping_node_ids.add(node_id)
             self._validate_mapping_keys(node)
         super().flatten_mapping(node)
