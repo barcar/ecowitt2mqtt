@@ -268,6 +268,32 @@ def test_yaml_scalar_compatibility(config_filepath: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "raw_config, expected",
+    [
+        ("value: .5e3", 500.0),
+        ("value: .5E3", 500.0),
+        ("value: .5e+3", 500.0),
+        ("value: .5e-1", 0.05),
+        ("value: -.5e3", -500.0),
+    ],
+)
+def test_yaml_fractional_scientific_notation(
+    config_filepath: str, expected: float
+) -> None:
+    """Parse fractional scientific notation as a float."""
+    value = load_config_from_file(config_filepath)["value"]
+    assert isinstance(value, float)
+    assert value == expected
+
+
+@pytest.mark.parametrize("raw_config", ["mqtt_port: .5e3"])
+def test_yaml_fractional_scientific_port(config_filepath: str) -> None:
+    """Accept an unsigned exponent in a numeric port."""
+    configs = Configs(TEST_CONFIG_JSON | {CONF_CONFIG: config_filepath})
+    assert configs.default_config.mqtt_port == 500
+
+
+@pytest.mark.parametrize(
     "raw_config",
     [
         "mqtt_broker: one\nmqtt_broker: two\n",
